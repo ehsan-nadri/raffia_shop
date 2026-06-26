@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; }
+  body {
+    background: linear-gradient(160deg, #efebe5 0%, #e5dfd5 100%);
+    font-family: 'Vazirmatn', 'Noto Sans Arabic', system-ui, sans-serif;
+    color: #2e2722;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* full-bleed photo (already composited: light B&W bg + colour product) */
+  .bg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: contrast(1.02) saturate(1.02);
+  }
+  /* dark fade only at the very bottom so the white text reads clearly */
+  .veil {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 70%, rgba(14,10,7,0.66) 100%);
+  }
+
+  /* decorative "selection" frame — thin, uniform white border */
+  .sel { position: absolute; left: 130px; right: 130px; top: 360px; bottom: 270px;
+         border: 4px solid #ffffff;
+         box-shadow: 0 0 0 1px rgba(46,39,34,0.12), 0 16px 40px rgba(0,0,0,0.22); }
+  .dot { position: absolute; width: 16px; height: 16px; border-radius: 50%;
+         background: #ffffff; box-shadow: 0 0 0 1.5px rgba(46,39,34,0.25); }
+  .dot.t { top: -8px; left: 50%; margin-left: -8px; }
+  .dot.b { bottom: -8px; left: 50%; margin-left: -8px; }
+  .dot.l { left: -8px; top: 50%; margin-top: -8px; }
+  .dot.r { right: -8px; top: 50%; margin-top: -8px; }
+  .icon { position: absolute; width: 58px; height: 58px; border-radius: 50%;
+          border: 2px solid rgba(46,39,34,0.62); background: rgba(244,241,236,0.55);
+          display: flex; align-items: center; justify-content: center; }
+  .icon.tl { top: -82px; left: -10px; }
+  .icon.br { bottom: -82px; right: -10px; }
+  .icon svg { width: 26px; height: 26px; stroke: #2e2722; stroke-width: 2; fill: none; }
+
+  /* price chip, top-right */
+  .price { position: absolute; top: 56px; right: 60px;
+           background: #2e2722; color: #f4efe8;
+           border-radius: 999px; padding: 14px 34px; font-size: 32px; font-weight: 700;
+           letter-spacing: -0.5px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
+  .price.empty { background: transparent; color: #2e2722; border: 1.5px solid rgba(46,39,34,0.5); font-weight: 500; box-shadow: none; }
+
+  /* brand block, bottom-centre — white text, subtle dark shadow for legibility */
+  .brandblock { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center;
+                text-shadow: 0 2px 16px rgba(0,0,0,0.7), 0 0 6px rgba(0,0,0,0.6), 0 0 2px rgba(0,0,0,0.55); }
+  .wordmark { font-family: 'Cormorant Garamond', serif; font-weight: 500;
+              font-size: 80px; letter-spacing: 10px; line-height: 1; direction: ltr; color: #ffffff; }
+  .pname { margin-top: 14px; font-family: 'Vazirmatn', sans-serif; font-weight: 500;
+           font-size: 32px; color: #ffffff; letter-spacing: 0.5px; }
+  .specs { margin-top: 8px; font-size: 23px; font-weight: 300; color: rgba(255,255,255,0.85); }
+</style>
+</head>
+<body>
+  <img class="bg" src="__PHOTO__" />
+  <div class="veil"></div>
+
+  <div class="sel">
+    <span class="dot t"></span><span class="dot b"></span><span class="dot l"></span><span class="dot r"></span>
+    <span class="icon tl"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5"/><path d="M4 4l6 6M20 20l-6-6"/></svg></span>
+    <span class="icon br"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+  </div>
+
+  <div class="price empty" id="price"></div>
+
+  <div class="brandblock">
+    <div class="wordmark" id="brand"></div>
+    <div class="pname" id="pname"></div>
+    <div class="specs" id="specs"></div>
+  </div>
+
+<script>
+  const product = /*__DATA__*/ {};
+  const FA = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+  const toFa = (s) => String(s).replace(/[0-9]/g, (d) => FA[+d]);
+  const grp  = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "٬");
+  const has  = (v) => v !== undefined && v !== null && String(v).trim() !== "";
+
+  // position the selection frame around the detected product, if known
+  const f = product.frame;
+  if (f && f.w && f.h) {
+    const sel = document.querySelector(".sel");
+    sel.style.left   = (f.x * 100) + "%";
+    sel.style.top    = (f.y * 100) + "%";
+    sel.style.width  = (f.w * 100) + "%";
+    sel.style.height = (f.h * 100) + "%";
+    sel.style.right  = "auto";
+    sel.style.bottom = "auto";
+  }
+
+  document.getElementById("brand").textContent = has(product.brandName) ? product.brandName : "RAFFIA";
+  document.getElementById("pname").textContent = has(product.name) ? product.name : "";
+
+  const bits = [];
+  if (has(product.weaveTime)) bits.push("زمان بافت " + toFa(product.weaveTime));
+  if (has(product.weight))    bits.push(toFa(product.weight) + " گرم");
+  if (has(product.color))     bits.push("رنگ " + product.color);
+  if (has(product.material))  bits.push(product.material);
+  document.getElementById("specs").textContent = bits.join("  •  ");
+
+  const priceEl = document.getElementById("price");
+  // normalize Persian/Arabic digits to ASCII so prices parse either way
+  const toEn = (s) => String(s)
+    .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  function priceText(v) {
+    if (!has(v)) return "";
+    const num = Number(toEn(v).replace(/[^\d]/g, ""));
+    if (!num) return toFa(String(v));
+    return toFa(grp(num)) + " تومان";
+  }
+  const pt = priceText(product.price);
+  if (pt) { priceEl.textContent = pt; priceEl.classList.remove("empty"); }
+  else { priceEl.textContent = "تماس بگیرید"; }
+
+  window.__READY__ = true;
+</script>
+</body>
+</html>

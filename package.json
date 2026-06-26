@@ -1,0 +1,20 @@
+{
+  "name": "raffia-shop",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "studio": "bun run src/server.ts",
+    "bot": "bun run src/bot.ts",
+    "cover": "bun run src/generate.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "playwright": "^1.61.1"
+  }
+}
